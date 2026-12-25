@@ -6,3 +6,11 @@ dist/
 !.env.example
 .DS_Store
 Thumbs.db
+AGENTS.md
+ARCHITECTURE.md
+ASSIGNMENT.md
+CONTENT.md
+DESIGN.md
+MEMORY.md
+PROMPT.md
+TASKS.md
