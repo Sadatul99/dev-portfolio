@@ -17,6 +17,9 @@
 .menu-toggle.is-open .hamburger-lines i:last-child{transform:translateY(-6px) rotate(-45deg)}
 .nav-links>a{font-size:12px}
 .nav-links>a small{font-size:9px}
+.hero-social{flex-wrap:wrap;gap:10px}
+.contact-social{flex-wrap:wrap;gap:8px}
+.footer-social{max-width:194px;flex-wrap:wrap;gap:7px}
 
 /* Raise the small editorial labels and body copy a little */
 .micro-label,.section-index{font-size:10px}
@@ -57,6 +60,10 @@
   .hero-scene{inset:12% -44% 9% 18%;opacity:.35}
   .hero-scene .spline-canvas{pointer-events:none}
   .hero-copy{z-index:3}
+  .hero-social{gap:8px}
+  .hero-social .social-note{width:100%;margin:2px 0 0;font-size:8px}
+  .contact-social{gap:7px}
+  .footer-social{max-width:140px;gap:6px;justify-content:flex-end}
   .nav-links{z-index:2}
   .nav-links>a{font-size:16px}
   .nav-links>a small{font-size:10px}

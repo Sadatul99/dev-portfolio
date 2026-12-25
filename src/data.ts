@@ -14,6 +14,14 @@ export const profile = {
   github: 'https://github.com/Sadatul99',
 }
 
+export const socialLinks = [
+  { name: 'GitHub', url: profile.github, icon: 'github' },
+  { name: 'Facebook', url: 'https://www.facebook.com/sadatul.hossain.sipto', icon: 'facebook' },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/in/sadatul-hossain/', icon: 'linkedin' },
+  { name: 'X', url: 'https://x.com/Sadatul99', icon: 'x' },
+  { name: 'YouTube', url: 'https://www.youtube.com/@TheCodingLab-lv4zy', icon: 'youtube' },
+]
+
 export const skillGroups = [
   { title: 'Frontend', note: 'Comfortable with', skills: ['JavaScript', 'React', 'Tailwind CSS'] },
   { title: 'Backend & data', note: 'Comfortable with', skills: ['Node.js', 'Express.js', 'MongoDB', 'Firebase'] },
