@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
@@ -12,8 +12,7 @@ import { posts, profile, projects, skillGroups, type Project } from './data'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
-const Spline = lazy(() => import('@splinetool/react-spline'))
-const sceneUrl = 'https://prod.spline.design/YB7vt5z0vyGbOUJA/scene.splinecode'
+const sceneUrl = 'https://my.spline.design/boxeshover-6ylP3sduxipPQkPhKauKJgwk/'
 const sectionLinks = [
   ['about', 'About'], ['skills', 'Stack'], ['education', 'Education'], ['projects', 'Projects'], ['journey', 'Journey'], ['notes', 'Notes'], ['resume', 'Resume'], ['contact', 'Contact'],
 ]
@@ -83,7 +82,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 }
 
 function HeroScene({ entered }: { entered: boolean }) {
-  return <div className="hero-scene" aria-hidden="true"><div className="scene-fallback"><div className="scene-ring scene-ring-one" /><div className="scene-ring scene-ring-two" /><div className="scene-core">SH<span>.</span></div></div>{entered && <Suspense fallback={null}><Spline scene={sceneUrl} className="spline-canvas" /></Suspense>}</div>
+  return <div className="hero-scene"><div className="scene-fallback" aria-hidden="true"><div className="scene-ring scene-ring-one" /><div className="scene-ring scene-ring-two" /><div className="scene-core">SH<span>.</span></div></div>{entered && <iframe className="spline-canvas" src={sceneUrl} title="Interactive 3D scene" frameBorder="0" width="100%" height="100%" loading="lazy" allow="autoplay; fullscreen; xr-spatial-tracking" />}</div>
 }
 
 function HomePage({ entered }: { entered: boolean }) {
