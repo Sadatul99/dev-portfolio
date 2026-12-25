@@ -21,6 +21,24 @@ export const skillGroups = [
   { title: 'Exploring now', note: 'Currently learning', skills: ['TypeScript', 'Next.js', 'Python', 'LLMs · RAG · AI agents'] },
 ]
 
+export const servicesData = [
+  {
+    title: 'Full-stack web apps',
+    description: 'Project-focused web application work using the MERN foundation I have built through hands-on projects.',
+    items: [{ title: 'React interfaces' }, { title: 'Node.js & Express' }, { title: 'MongoDB' }],
+  },
+  {
+    title: 'Frontend experiences',
+    description: 'Responsive, user-focused interfaces with clear structure and practical interactions.',
+    items: [{ title: 'React components' }, { title: 'JavaScript' }, { title: 'Tailwind CSS' }],
+  },
+  {
+    title: 'Backend foundations',
+    description: 'API and data-layer work as part of full-stack applications, while I continue to deepen my backend practice.',
+    items: [{ title: 'Express.js' }, { title: 'MongoDB' }, { title: 'Firebase' }],
+  },
+]
+
 export const projects: Project[] = [
   {
     slug: 'cg-savior', name: 'CG Savior', eyebrow: 'STUDENT RESOURCE SHARING',
