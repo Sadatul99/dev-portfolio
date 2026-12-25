@@ -15,6 +15,8 @@
 .menu-toggle.is-open .hamburger-lines i:first-child{transform:translateY(6px) rotate(45deg)}
 .menu-toggle.is-open .hamburger-lines i:nth-child(2){opacity:0}
 .menu-toggle.is-open .hamburger-lines i:last-child{transform:translateY(-6px) rotate(-45deg)}
+.nav-links>a{font-size:12px}
+.nav-links>a small{font-size:9px}
 
 /* Raise the small editorial labels and body copy a little */
 .micro-label,.section-index{font-size:10px}
@@ -47,6 +49,8 @@
 @media(max-width:950px){
   .site-header{backdrop-filter:none}
   .nav-links{z-index:2}
+  .nav-links>a{font-size:15px}
+  .nav-links>a small{font-size:10px}
 }
 
 @media(max-width:680px){
@@ -54,6 +58,8 @@
   .hero-scene .spline-canvas{pointer-events:none}
   .hero-copy{z-index:3}
   .nav-links{z-index:2}
+  .nav-links>a{font-size:16px}
+  .nav-links>a small{font-size:10px}
   .hero-kicker{font-size:8px}
   .hero-role{font-size:10px}
   .hero-description{font-size:13px}
