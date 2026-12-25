@@ -217,5 +217,9 @@ function NotFound() { return <><Header /><main className="not-found wrap"><span 
 
 export default function App() {
   const [ready, setReady] = useState(false)
-  return <><Routes><Route path="/" element={<HomePage entered={ready} />} />{projects.map(project => <Route key={project.slug} path={`/projects/${project.slug}`} element={<ProjectDetail project={project} />} />)}<Route path="*" element={<NotFound />} /></Routes>{!ready && <Preloader onDone={() => setReady(true)} />}</>
+  const finishLoading = () => {
+    document.documentElement.classList.add('portfolio-ready')
+    setReady(true)
+  }
+  return <><Routes><Route path="/" element={<HomePage entered={ready} />} />{projects.map(project => <Route key={project.slug} path={`/projects/${project.slug}`} element={<ProjectDetail project={project} />} />)}<Route path="*" element={<NotFound />} /></Routes>{!ready && <Preloader onDone={finishLoading} />}</>
 }
