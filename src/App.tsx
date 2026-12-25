@@ -100,7 +100,7 @@ function ProjectVisual({ project, large = false }: { project: Project; large?: b
 }
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
-  return <article className={`project-card project-card-${index + 1}`} data-reveal>
+  return <article className={`project-card project-card-${index + 1}`} data-project-card>
     <Link to={`/projects/${project.slug}`} className="project-art-link" aria-label={`View details for ${project.name}`}><ProjectVisual project={project} /><span className="project-view">VIEW CASE <ArrowUpRight weight="light" /></span></Link>
     <div className="project-card-copy"><div><span className="micro-label">{project.eyebrow}</span><h3>{project.name}</h3><p>{project.summary}</p></div><Link className="circle-link" to={`/projects/${project.slug}`} aria-label={`View ${project.name} details`}><ArrowUpRight weight="light" /></Link></div>
     <div className="project-foot"><span>{project.stack.slice(0, 3).join(' · ')}</span><span className="status-dot">{project.status}</span></div>
@@ -130,6 +130,14 @@ function HomePage({ entered }: { entered: boolean }) {
     gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((element) => {
       gsap.fromTo(element, { autoAlpha: 0, y: 28, filter: 'blur(7px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.75, ease: 'power2.out', scrollTrigger: { trigger: element, start: 'top 87%', once: true } })
     })
+    const projectRail = page.current?.querySelector('.projects-rail')
+    const projectCards = page.current?.querySelectorAll<HTMLElement>('[data-project-card]')
+    if (projectRail && projectCards?.length) {
+      gsap.fromTo(Array.from(projectCards),
+        { y: 64, autoAlpha: 0, scale: 0.95, filter: 'blur(4px)' },
+        { y: 0, autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 0.8, stagger: 0.15, ease: 'power2.out', scrollTrigger: { id: 'featured-project-cards', trigger: projectRail, start: 'top 80%', toggleActions: 'play none none reverse' } },
+      )
+    }
     gsap.utils.toArray<HTMLElement>('[data-service-card]').forEach((element) => {
       gsap.fromTo(element, { y: 100, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: 'circ.out', scrollTrigger: { trigger: element, start: 'top 80%', once: true } })
     })
