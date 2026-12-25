@@ -1,0 +1,86 @@
+/* Icon-led skill groups */
+.skill-card{min-height:244px}
+.skill-card h3{margin-top:20px}
+.skill-icons{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:7px;max-width:235px}
+.skill-icon-item{min-width:0;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:7px 4px;border:1px solid #8198c33a;border-radius:4px;background:linear-gradient(145deg,#b7caff10,#8e89ff08);color:#badcff;text-align:center}
+.skill-icon-item svg{flex:none;color:#b6c9ff;filter:drop-shadow(0 0 8px #879cff42)}
+.skill-icon-item span{color:#c4cfe2;font:8px/1.35 var(--mono);overflow-wrap:anywhere}
+
+/* A reliable three-line menu and an unconstrained mobile drawer */
+.site-header{z-index:60}
+.menu-toggle{cursor:pointer}
+.hamburger-lines{width:18px;height:14px;display:flex;flex-direction:column;justify-content:space-between}
+.hamburger-lines i{height:1.5px;width:100%;display:block;border-radius:2px;background:#dceaff;transform-origin:center;transition:transform .2s,opacity .2s,width .2s}
+.hamburger-lines i:nth-child(2){width:13px;margin-left:auto}
+.menu-toggle.is-open .hamburger-lines i:first-child{transform:translateY(6px) rotate(45deg)}
+.menu-toggle.is-open .hamburger-lines i:nth-child(2){opacity:0}
+.menu-toggle.is-open .hamburger-lines i:last-child{transform:translateY(-6px) rotate(-45deg)}
+
+/* Raise the small editorial labels and body copy a little */
+.micro-label,.section-index{font-size:10px}
+.section-hint,.hero-kicker,.hero-bottom{font-size:9px}
+.hero-role{font-size:11px}
+.hero-description{font-size:15px;line-height:1.8}
+.about-copy>p{font-size:14px;line-height:1.85}
+.about-facts strong{font-size:12px}
+.skill-status{font-size:8px}
+.skill-card h3{font-size:19px}
+.services-intro{font-size:13px}
+.service-card-content p{font-size:12px}
+.service-card-content li{font-size:12px}
+.projects-heading p{font-size:13px}
+.project-card-copy p{font-size:11px}
+.project-foot{font-size:8px}
+.journey-intro>p{font-size:25px}
+.journey-steps p{font-size:12px}
+.blog-card>p{font-size:12px;line-height:1.8}
+.blog-takeaway{font-size:11px}
+.resume-card>p{font-size:11px}
+.video-copy p{font-size:10px}
+.contact-copy>p{font-size:13px}
+.contact-form label{font-size:9px}
+.contact-form input,.contact-form textarea{font-size:13px}
+.form-note{font-size:8px}
+.education-card>p,.experience-card>p{font-size:12px}
+.detail-content p,.detail-content li{font-size:13px}
+
+@media(max-width:950px){
+  .site-header{backdrop-filter:none}
+  .nav-links{z-index:2}
+}
+
+@media(max-width:680px){
+  .hero-scene{inset:12% -44% 9% 18%;opacity:.35}
+  .hero-scene .spline-canvas{pointer-events:none}
+  .hero-copy{z-index:3}
+  .nav-links{z-index:2}
+  .hero-kicker{font-size:8px}
+  .hero-role{font-size:10px}
+  .hero-description{font-size:13px}
+  .hero-bottom{font-size:8px}
+  .section-hint{font-size:8px}
+  .micro-label,.section-index{font-size:9px}
+  .about-copy>p{font-size:12px}
+  .skill-card{min-height:218px}
+  .skill-card h3{font-size:16px;margin-top:20px}
+  .skill-icons{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .skill-icon-item{min-height:62px}
+  .skill-icon-item span{font-size:8px}
+  .services-section .service-card{position:sticky!important;top:84px!important}
+  .services-section .service-card:nth-child(2){top:108px!important}
+  .services-section .service-card:nth-child(3){top:132px!important}
+  .services-intro{font-size:11px}
+  .service-card-content p,.service-card-content li{font-size:11px}
+  .projects-heading p{font-size:11px}
+  .project-card-copy p{font-size:11px}
+  .journey-intro>p{font-size:22px}
+  .journey-steps p{font-size:11px}
+  .blog-card>p{font-size:11px}
+  .blog-takeaway{font-size:10px}
+  .resume-card>p{font-size:11px}
+  .video-copy p{font-size:10px}
+  .contact-copy>p{font-size:12px}
+  .contact-form label{font-size:9px}
+  .education-card>p,.experience-card>p{font-size:11px}
+  .detail-content p,.detail-content li{font-size:12px}
+}

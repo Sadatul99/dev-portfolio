@@ -5,14 +5,32 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import LocomotiveScroll from 'locomotive-scroll'
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, CaretDown,
-  EnvelopeSimple, GithubLogo, List, PaperPlaneTilt, Play, Sparkle, X,
+  Atom, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BracketsCurly,
+  Brain, CaretDown, Code, Database, EnvelopeSimple, FileTs, Fire, GitBranch,
+  GithubLogo, Lightning, PaperPlaneTilt, Play, Sparkle, TerminalWindow, Wind,
+  type Icon as PhosphorIcon,
 } from '@phosphor-icons/react'
 import { posts, profile, projects, servicesData, skillGroups, type Project } from './data'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const sceneUrl = 'https://my.spline.design/boxeshover-6ylP3sduxipPQkPhKauKJgwk/'
+const skillIcons: Record<string, PhosphorIcon> = {
+  JavaScript: Code,
+  React: Atom,
+  'Tailwind CSS': Wind,
+  'Node.js': TerminalWindow,
+  'Express.js': BracketsCurly,
+  MongoDB: Database,
+  Firebase: Fire,
+  Git: GitBranch,
+  GitHub: GithubLogo,
+  TypeScript: FileTs,
+  'Next.js': Lightning,
+  Python: Code,
+  'Advanced backend development': TerminalWindow,
+  'LLMs · RAG · AI agents': Brain,
+}
 const sectionLinks = [
   ['about', 'About'], ['services', 'Services'], ['skills', 'Stack'], ['education', 'Education'], ['projects', 'Projects'], ['journey', 'Journey'], ['notes', 'Notes'], ['resume', 'Resume'], ['contact', 'Contact'],
 ]
@@ -58,7 +76,7 @@ function Header() {
       {sectionLinks.map(([id, label], index) => <a key={id} href={hrefFor(id)} onClick={() => setOpen(false)}><small>0{index + 1}</small>{label}</a>)}
       <a className="nav-cta" href="mailto:shsipto99@gmail.com" onClick={() => setOpen(false)}>Hire me <ArrowUpRight weight="light" /></a>
     </nav>
-    <button className="menu-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <List />}</button>
+    <button className={`menu-toggle${open ? ' is-open' : ''}`} aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(!open)}><span className="hamburger-lines" aria-hidden="true"><i /><i /><i /></span></button>
   </div></header>
 }
 
@@ -145,7 +163,7 @@ function HomePage({ entered }: { entered: boolean }) {
 
     <section className="section services-section" id="services"><div className="wrap"><SectionTitle index="02" title="Ways I can contribute." hint="SERVICES / CURRENT FOCUS" /><p className="services-intro" data-reveal>Areas I work in through my current full-stack foundation and project experience.</p><div className="services-stack">{servicesData.map((service, index) => <article className="service-card" data-service-card key={service.title} style={{ top: `calc(94px + ${index * 24}px)`, zIndex: index + 1, marginBottom: `${(servicesData.length - index - 1) * 3.5}rem` }}><div className="service-card-head"><span>SERVICE / 0{index + 1}</span><span className="service-spark"><Sparkle weight="light" /></span></div><div className="service-card-content"><div><h3>{service.title}</h3><p>{service.description}</p></div><ol>{service.items.map((item, itemIndex) => <li key={item.title}><span>0{itemIndex + 1}</span>{item.title}</li>)}</ol></div><span className="service-watermark">0{index + 1}</span></article>)}</div></div></section>
 
-    <section className="section skills-section" id="skills"><div className="wrap"><SectionTitle index="03" title="Tools in my orbit." hint="A GROWING TOOLKIT" /><div className="skills-grid">{skillGroups.map((group, index) => <article className="skill-card" key={group.title} data-reveal><div className="skill-card-head"><span className="skill-num">0{index + 1}</span><span className="skill-status">{group.note}</span></div><h3>{group.title}</h3><div className="skill-tags">{group.skills.map(skill => <span key={skill}>{skill}</span>)}</div><div className="skill-graphic" aria-hidden="true"><span>{String.fromCharCode(65 + index)}</span><i /></div></article>)}</div></div></section>
+    <section className="section skills-section" id="skills"><div className="wrap"><SectionTitle index="03" title="Tools in my orbit." hint="A GROWING TOOLKIT" /><div className="skills-grid">{skillGroups.map((group, index) => <article className="skill-card" key={group.title} data-reveal><div className="skill-card-head"><span className="skill-num">0{index + 1}</span><span className="skill-status">{group.note}</span></div><h3>{group.title}</h3><div className="skill-icons">{group.skills.map(skill => { const SkillIcon = skillIcons[skill] ?? Code; return <div className="skill-icon-item" key={skill}><SkillIcon size={27} weight="light" aria-hidden="true" /><span>{skill}</span></div> })}</div><div className="skill-graphic" aria-hidden="true"><span>{String.fromCharCode(65 + index)}</span><i /></div></article>)}</div></div></section>
 
     <section className="section education-section wrap" id="education"><SectionTitle index="04" title="Where I’m learning." hint="EDUCATION / EXPERIENCE" /><div className="education-grid"><article className="education-card" data-reveal><span className="micro-label">EDUCATION / 01</span><h3>Computer Science</h3><p>BRAC University</p><span className="edu-note">Exact degree title and dates to be confirmed</span><span className="edu-mark">BRAC<span>.</span></span></article><article className="experience-card" data-reveal><span className="micro-label">EXPERIENCE / NOW</span><h3>Currently building experience.</h3><p>My project work is where I practice full-stack development, learn how product pieces fit together, and grow my engineering habits.</p><span className="experience-line"><i /> LEARNING THROUGH PROJECTS</span></article></div></section>
 
