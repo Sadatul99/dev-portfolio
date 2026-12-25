@@ -1,7 +1,7 @@
 export type Project = {
   slug: string; name: string; eyebrow: string; summary: string; description: string;
   stack: string[]; liveUrl: string; repoUrl?: string; challenges: string[];
-  future: string[]; status: string; mark: string; number: string;
+  future: string[]; status: string; mark: string; number: string; image?: string;
 }
 
 export const profile = {
@@ -56,7 +56,7 @@ export const projects: Project[] = [
     liveUrl: 'https://cgsavior.web.app/dashboard', repoUrl: 'https://github.com/Sadatul99/cg-savior-client',
     challenges: ['Owner review needed: add specific implementation challenges after checking the project history or source.'],
     future: ['Owner review needed: confirm planned improvements before publishing.'],
-    status: 'Live project', mark: 'CG', number: '01',
+    status: 'Live project', mark: 'CG', number: '01', image: '/images/projects/cg-savior.png',
   },
   {
     slug: 'hanle', name: 'Hanle / Camellia Skincare', eyebrow: 'SKINCARE WEBSITE',
@@ -64,7 +64,7 @@ export const projects: Project[] = [
     description: 'A skincare-focused website. The exact project name, feature set, implementation stack, and development details are awaiting owner verification.',
     stack: ['Stack details awaiting confirmation'], liveUrl: 'https://camellia-skincare.vercel.app/',
     challenges: ['Owner review needed: confirm the development challenges.'],
-    future: ['Owner review needed: confirm future improvements.'], status: 'Live project', mark: 'H', number: '02',
+    future: ['Owner review needed: confirm future improvements.'], status: 'Live project', mark: 'H', number: '02', image: '/images/projects/hanle.png',
   },
   {
     slug: 'portfolio', name: 'Portfolio · Previous iteration', eyebrow: 'PERSONAL WEBSITE',
@@ -72,7 +72,7 @@ export const projects: Project[] = [
     description: 'An existing portfolio website is available as a live reference. Its source repository, technology stack, and implementation details have not been supplied.',
     stack: ['Stack details awaiting confirmation'], liveUrl: 'https://luminous-scroll-show.lovable.app/',
     challenges: ['Owner review needed: confirm what was learned while building this version.'],
-    future: ['This portfolio rebuild is the current iteration.'], status: 'Previous iteration', mark: 'S', number: '03',
+    future: ['This portfolio rebuild is the current iteration.'], status: 'Previous iteration', mark: 'S', number: '03', image: '/images/projects/portfolio.png',
   },
 ]
 

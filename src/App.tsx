@@ -94,7 +94,8 @@ function SectionTitle({ index, title, hint }: { index: string; title: string; hi
 
 function ProjectVisual({ project, large = false }: { project: Project; large?: boolean }) {
   return <div className={`project-visual visual-${project.slug}${large ? ' visual-large' : ''}`} aria-hidden="true">
-    <div className="project-visual-grid" /><span className="visual-code">PROJECT — {project.number}</span><span className="visual-mark">{project.mark}<i>.</i></span>
+    {project.image && <img className="project-image" src={project.image} alt="" loading="lazy" />}
+    <div className="project-visual-grid" /><span className="visual-code">PROJECT — {project.number}</span>{!project.image && <span className="visual-mark">{project.mark}<i>.</i></span>}
     <span className="visual-orbit orbit-a" /><span className="visual-orbit orbit-b" /><span className="visual-coordinates">SH / 0{project.number}</span>
   </div>
 }
