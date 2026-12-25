@@ -109,7 +109,14 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 }
 
 function HeroScene({ entered }: { entered: boolean }) {
-  return <div className="hero-scene"><div className="scene-fallback" aria-hidden="true"><div className="scene-ring scene-ring-one" /><div className="scene-ring scene-ring-two" /><div className="scene-core">SH<span>.</span></div></div>{entered && <iframe className="spline-canvas" src={sceneUrl} title="Interactive 3D scene" frameBorder="0" width="100%" height="100%" loading="lazy" allow="autoplay; fullscreen; xr-spatial-tracking" />}</div>
+  const [isSmallDevice, setIsSmallDevice] = useState(() => window.matchMedia('(max-width: 767px)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)')
+    const update = () => setIsSmallDevice(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  return <div className="hero-scene"><div className="scene-fallback" aria-hidden="true"><div className="scene-ring scene-ring-one" /><div className="scene-ring scene-ring-two" /><div className="scene-core">SH<span>.</span></div></div>{entered && !isSmallDevice && <iframe className="spline-canvas" src={sceneUrl} title="Interactive 3D scene" frameBorder="0" width="100%" height="100%" loading="lazy" allow="autoplay; fullscreen; xr-spatial-tracking" />}</div>
 }
 
 function HomePage({ entered }: { entered: boolean }) {
