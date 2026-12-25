@@ -37,7 +37,7 @@ function Preloader({ onDone }: { onDone: () => void }) {
     return () => window.clearTimeout(fallbackTimer)
   }, { scope })
   return <div className="preloader" ref={scope} role="status" aria-live="polite" aria-label="Loading portfolio">
-    <div className="loader-inner"><span className="loader-index">PORTFOLIO / 2026</span><div className="loader-mark">S<span>.</span></div><div className="loader-line"><i className="loader-fill" /></div><div className="loader-meta"><span>LOADING EXPERIENCE</span><span ref={progress}>00%</span></div></div>
+    <div className="loader-inner"><span className="loader-index">PORTFOLIO / 2026</span><div className="loader-mark">Sadatul<span>.</span></div><div className="loader-line"><i className="loader-fill" /></div><div className="loader-meta"><span>LOADING EXPERIENCE</span><span ref={progress}>00%</span></div></div>
   </div>
 }
 
