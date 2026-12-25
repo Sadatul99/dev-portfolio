@@ -1,6 +1,6 @@
 # Sadatul's Portfolio
 
-An editorial-style, responsive portfolio built with React, TypeScript, Vite, Tailwind CSS, React Router, and Lucide icons.
+An immersive, responsive portfolio built with React, TypeScript, Vite, Tailwind CSS, React Router, GSAP, Locomotive Scroll, Spline, and Phosphor icons.
 
 ## Run locally
 
@@ -21,9 +21,10 @@ npm run preview
 ## Content and assets
 
 - Update verified profile, skill, project, and blog copy in `src/data.ts` and `src/App.tsx`.
-- Add a portrait at `public/images/profile.jpg` when supplied; the current CSS monogram is a deliberate placeholder.
+- The supplied illustrated avatar is at `public/images/profile.png`. Replace it with a professional photo if you want a photographic portrait.
+- The supplied Spline scene loads remotely in the hero after the preloader. Its CSS orb illustration remains underneath as a fallback.
 - Add the real resume at `public/documents/resume.pdf` and video at `public/videos/video-resume.mp4` before changing the current “coming soon” states into download or playback controls.
-- Project artwork is deliberately CSS-generated until real screenshots are supplied.
+- Project artwork is deliberately CSS-generated. The supplied `project-*.png` images are branded examples for a different developer, so they are not presented as your work.
 - Confirm the LinkedIn URL, education dates and exact degree title, phone number, and project-specific challenges and future plans before publishing those details.
 
 ## Deploy

@@ -1,83 +1,175 @@
-import { useState } from 'react'
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Asterisk, Github, Menu, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import LocomotiveScroll from 'locomotive-scroll'
+import {
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, CaretDown,
+  EnvelopeSimple, GithubLogo, List, PaperPlaneTilt, Play, Sparkle, X,
+} from '@phosphor-icons/react'
 import { posts, profile, projects, skillGroups, type Project } from './data'
 
+gsap.registerPlugin(useGSAP, ScrollTrigger)
+
+const Spline = lazy(() => import('@splinetool/react-spline'))
+const sceneUrl = 'https://prod.spline.design/YB7vt5z0vyGbOUJA/scene.splinecode'
 const sectionLinks = [
-  ['about', 'About'], ['skills', 'Skills'], ['education', 'Education'],
-  ['projects', 'Projects'], ['notes', 'Writing'], ['contact', 'Contact'],
+  ['about', 'About'], ['skills', 'Stack'], ['education', 'Education'], ['projects', 'Projects'], ['journey', 'Journey'], ['notes', 'Notes'], ['resume', 'Resume'], ['contact', 'Contact'],
 ]
+
+function Preloader({ onDone }: { onDone: () => void }) {
+  const scope = useRef<HTMLDivElement>(null)
+  const progress = useRef<HTMLSpanElement>(null)
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onDone()
+      return
+    }
+    let finished = false
+    const finish = () => { if (!finished) { finished = true; onDone() } }
+    const fallbackTimer = window.setTimeout(finish, 4500)
+    const count = { value: 0 }
+    const timeline = gsap.timeline({ onComplete: () => { window.clearTimeout(fallbackTimer); finish() } })
+    timeline.fromTo('.loader-mark', { opacity: 0, y: 14, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.45, ease: 'power3.out' })
+    timeline.to('.loader-fill', { width: '100%', duration: 1.45, ease: 'power2.inOut' }, 0.15)
+    timeline.to(count, { value: 100, duration: 1.45, ease: 'power2.inOut', onUpdate: () => { if (progress.current) progress.current.textContent = `${Math.round(count.value).toString().padStart(2, '0')}%` } }, 0.15)
+    timeline.to('.preloader', { autoAlpha: 0, scale: 1.025, duration: 0.55, ease: 'power2.inOut' }, '+=0.12')
+    return () => window.clearTimeout(fallbackTimer)
+  }, { scope })
+  return <div className="preloader" ref={scope} role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div className="loader-inner"><span className="loader-index">PORTFOLIO / 2026</span><div className="loader-mark">S<span>.</span></div><div className="loader-line"><i className="loader-fill" /></div><div className="loader-meta"><span>LOADING EXPERIENCE</span><span ref={progress}>00%</span></div></div>
+  </div>
+}
 
 function Header() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
+  const hrefFor = (id: string) => location.pathname === '/' ? `#${id}` : `/#${id}`
+  useEffect(() => {
+    const close = () => setOpen(false)
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
+    window.addEventListener('hashchange', close)
+    window.addEventListener('keydown', onKeyDown)
+    return () => { window.removeEventListener('hashchange', close); window.removeEventListener('keydown', onKeyDown) }
+  }, [])
   return <header className="site-header"><div className="nav-wrap">
-    <Link to="/" className="wordmark" aria-label="Sadatul Hossain home"><span className="wordmark-icon">S.</span><span>SADATUL HOSSAIN<small>DEVELOPER PORTFOLIO</small></span></Link>
-    <button className="menu-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+    <Link to="/" className="wordmark" aria-label="Sadatul Hossain home"><span className="wordmark-icon">S<span>.</span></span><span className="wordmark-name">SADATUL<small>FULL-STACK / AI</small></span></Link>
     <nav className={open ? 'nav-links open' : 'nav-links'} aria-label="Main navigation">
-      {sectionLinks.map(([id, label]) => <a key={id} href={location.pathname === '/' ? `#${id}` : `/#${id}`} onClick={() => setOpen(false)}>{label}</a>)}
-      <a className="nav-cta" href="mailto:shsipto99@gmail.com">Let’s talk <ArrowUpRight size={14} /></a>
+      {sectionLinks.map(([id, label], index) => <a key={id} href={hrefFor(id)} onClick={() => setOpen(false)}><small>0{index + 1}</small>{label}</a>)}
+      <a className="nav-cta" href="mailto:shsipto99@gmail.com" onClick={() => setOpen(false)}>Hire me <ArrowUpRight weight="light" /></a>
     </nav>
+    <button className="menu-toggle" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <List />}</button>
   </div></header>
 }
 
 function SectionTitle({ index, title, hint }: { index: string; title: string; hint?: string }) {
-  return <div className="section-title"><span className="section-index">{index} /</span><h2>{title}</h2>{hint && <span className="section-hint">{hint}</span>}</div>
+  return <div className="section-title" data-reveal><span className="section-index">{index} /</span><h2>{title}</h2>{hint && <span className="section-hint">{hint}</span>}</div>
 }
 
 function ProjectVisual({ project, large = false }: { project: Project; large?: boolean }) {
-  return <div className={`project-visual visual-${project.slug}${large ? ' visual-large' : ''}`} aria-label={`Abstract project artwork for ${project.name}`} role="img">
-    <span className="visual-top">{project.eyebrow}</span><span className="visual-mark">{project.mark}<i>®</i></span>
-    <span className="visual-index">PROJECT / {project.number}</span><span className="visual-lines" aria-hidden="true"><i /><i /><i /></span>
+  return <div className={`project-visual visual-${project.slug}${large ? ' visual-large' : ''}`} aria-hidden="true">
+    <div className="project-visual-grid" /><span className="visual-code">PROJECT — {project.number}</span><span className="visual-mark">{project.mark}<i>.</i></span>
+    <span className="visual-orbit orbit-a" /><span className="visual-orbit orbit-b" /><span className="visual-coordinates">SH / 0{project.number}</span>
   </div>
 }
 
-function ProjectCard({ project }: { project: Project }) {
-  return <article className="project-card"><Link to={`/projects/${project.slug}`} className="project-art-link" aria-label={`View ${project.name} project details`}><ProjectVisual project={project} /></Link>
-    <div className="project-card-copy"><div><span className="micro-label">{project.eyebrow}</span><h3>{project.name}</h3><p>{project.summary}</p></div><Link className="circle-link" to={`/projects/${project.slug}`} aria-label={`View details for ${project.name}`}><ArrowUpRight size={18} /></Link></div>
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  return <article className={`project-card project-card-${index + 1}`} data-reveal>
+    <Link to={`/projects/${project.slug}`} className="project-art-link" aria-label={`View details for ${project.name}`}><ProjectVisual project={project} /><span className="project-view">VIEW CASE <ArrowUpRight weight="light" /></span></Link>
+    <div className="project-card-copy"><div><span className="micro-label">{project.eyebrow}</span><h3>{project.name}</h3><p>{project.summary}</p></div><Link className="circle-link" to={`/projects/${project.slug}`} aria-label={`View ${project.name} details`}><ArrowUpRight weight="light" /></Link></div>
     <div className="project-foot"><span>{project.stack.slice(0, 3).join(' · ')}</span><span className="status-dot">{project.status}</span></div>
   </article>
 }
 
-function HomePage() {
-  return <><Header /><main>
-    <section className="hero wrap" id="top"><div className="hero-copy"><div className="availability"><span /> OPEN TO LEARNING & COLLABORATION</div>
-      <p className="hero-kicker">{profile.role} <span>✳</span> {profile.focus}</p>
-      <h1>Making the<br /><em>web useful.</em></h1>
-      <p className="hero-intro">I’m {profile.name}. {profile.intro}</p>
-      <div className="hero-actions"><a href="#projects" className="button button-primary">Explore projects <ArrowUpRight size={16} /></a><a className="button button-outline" href="#resume">Resume <ArrowDownRight size={16} /></a></div>
-      <div className="hero-social"><span className="micro-label">FIND ME HERE</span><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub profile"><Github size={17} /></a><span className="social-note">Dhaka, Bangladesh</span></div>
-    </div><div className="hero-portrait"><div className="portrait-grid" aria-hidden="true" /><div className="portrait-frame"><div className="portrait-art"><div className="portrait-orbit orbit-one" /><div className="portrait-orbit orbit-two" /><div className="portrait-monogram">SH<span>.</span></div><span className="portrait-caption">PORTRAIT<br />COMING SOON</span></div></div><div className="portrait-stamp"><Asterisk size={17} /> BUILDING<br />IN PUBLIC</div><span className="portrait-side-label">FULL-STACK / BANGLADESH</span></div>
-    <a href="#about" className="scroll-cue"><span>SCROLL TO EXPLORE</span><ArrowDownRight size={15} /></a><span className="hero-coordinate">CURIOSITY, IN PROGRESS</span>
+function HeroScene({ entered }: { entered: boolean }) {
+  return <div className="hero-scene" aria-hidden="true"><div className="scene-fallback"><div className="scene-ring scene-ring-one" /><div className="scene-ring scene-ring-two" /><div className="scene-core">SH<span>.</span></div></div>{entered && <Suspense fallback={null}><Spline scene={sceneUrl} className="spline-canvas" /></Suspense>}</div>
+}
+
+function HomePage({ entered }: { entered: boolean }) {
+  const page = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!entered || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const locomotive = new LocomotiveScroll({ scrollCallback: () => ScrollTrigger.update() })
+    return () => locomotive.destroy()
+  }, [entered])
+  useGSAP(() => {
+    if (!entered) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+    const hero = gsap.timeline({ defaults: { ease: 'power3.out' } })
+    hero.fromTo('.hero-kicker', { opacity: 0, y: 18, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.55 })
+      .fromTo('.hero-title-line', { opacity: 0, y: 54, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, stagger: 0.12 }, '-=0.25')
+      .fromTo('.hero-description, .hero-actions, .hero-social', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1 }, '-=0.35')
+      .fromTo('.hero-scene', { opacity: 0, x: 70, scale: 0.96 }, { opacity: 1, x: 0, scale: 1, duration: 1.15, ease: 'power2.out' }, 0.15)
+    gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((element) => {
+      gsap.fromTo(element, { autoAlpha: 0, y: 28, filter: 'blur(7px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.75, ease: 'power2.out', scrollTrigger: { trigger: element, start: 'top 87%', once: true } })
+    })
+    gsap.to('.glow-orb', { y: -23, duration: 3.2, repeat: -1, yoyo: true, ease: 'sine.inOut', stagger: 0.5 })
+    gsap.to('.hero-scroll-progress', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: page.current, start: 'top top', end: 'bottom top', scrub: 0.35 } })
+  }, { scope: page, dependencies: [entered], revertOnUpdate: true })
+
+  const sendMessage = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const name = String(formData.get('name') ?? '')
+    const email = String(formData.get('email') ?? '')
+    const message = String(formData.get('message') ?? '')
+    const subject = encodeURIComponent(`Portfolio message from ${name}`)
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)
+    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
+  }
+
+  return <><Header /><main id="top" ref={page} className={`site-main${entered ? ' is-entered' : ''}`}>
+    <section className="hero wrap">
+      <div className="hero-matrix" aria-hidden="true" />
+      <div className="hero-light hero-light-main" aria-hidden="true" />
+      <div className="hero-light hero-light-side glow-orb" data-scroll data-scroll-speed="-0.4" aria-hidden="true" />
+      <div className="hero-copy"><div className="hero-kicker"><span className="pulse-dot" /> HELLO, I’M SADATUL HOSSAIN <span className="kicker-rule" /> BASED IN DHAKA</div>
+        <h1><span className="hero-title-line">Full-Stack</span><span className="hero-title-line hero-title-gradient">Developer<span className="hero-period">.</span></span></h1>
+        <p className="hero-role">AI ENGINEERING ENTHUSIAST <Sparkle weight="light" size={16} /></p>
+        <p className="hero-description">I build user-focused web applications and I’m growing toward modern backend engineering and AI-powered products.</p>
+        <div className="hero-actions"><a href="#projects" className="button button-primary">Explore my work <ArrowDown weight="light" /></a><a href="#resume" className="button button-quiet">Resume <ArrowUpRight weight="light" /></a></div>
+        <div className="hero-social"><span className="micro-label">CONNECT</span><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub profile"><GithubLogo weight="light" /></a><a href={`mailto:${profile.email}`} aria-label="Send email"><EnvelopeSimple weight="light" /></a><span className="social-note">OPEN TO LEARNING & COLLABORATION</span></div>
+      </div>
+      <HeroScene entered={entered} />
+      <div className="hero-bottom"><a href="#about"><span>SCROLL TO EXPLORE</span><CaretDown weight="light" /></a><span>PORTFOLIO / 001</span><span>23°48' N — 90°24' E</span></div>
+      <div className="hero-scroll-progress" />
     </section>
-    <div className="ticker" aria-label="Areas of focus"><div className="ticker-track"><span>BUILD WITH INTENTION</span><b>✳</b><span>LEARN BY SHIPPING</span><b>✳</b><span>KEEP GETTING BETTER</span><b>✳</b><span>BUILD WITH INTENTION</span><b>✳</b><span>LEARN BY SHIPPING</span><b>✳</b><span>KEEP GETTING BETTER</span><b>✳</b></div></div>
 
-    <section className="section wrap about-section" id="about"><SectionTitle index="01" title="A little about me" hint="THE PERSON BEHIND THE BUILDS" /><div className="about-grid"><div className="about-lead"><span className="giant-quote">“</span><h3>Curious by nature.<br /><em>Builder by practice.</em></h3></div><div className="about-body"><p>I’m a Computer Science student at BRAC University and a Full-Stack Developer with a foundation in MERN Stack development. I enjoy turning ideas into practical web applications, solving implementation problems, and improving how software is structured.</p><p>My current learning direction includes TypeScript, Next.js, advanced backend development, and AI Engineering topics such as LLMs, RAG, and AI agents. I’m especially interested in how these tools can support useful, human-centered applications.</p><div className="about-facts"><div><span className="micro-label">BASED IN</span><strong>Dhaka, Bangladesh</strong></div><div><span className="micro-label">CURRENTLY</span><strong>Learning & building</strong></div></div></div></div></section>
+    <section className="intro-strip"><div className="wrap intro-strip-inner"><span>THOUGHTFUL BY DESIGN</span><b>✳</b><span>CURIOUS BY DEFAULT</span><b>✳</b><span>ALWAYS IN PROGRESS</span><b>✳</b><span>THOUGHTFUL BY DESIGN</span></div></section>
 
-    <section className="section skills-section" id="skills"><div className="wrap"><SectionTitle index="02" title="Tools I work with" hint="A GROWING TOOLKIT" /><div className="skills-grid">{skillGroups.map((group, i) => <article className="skill-card" key={group.title}><div className="skill-card-head"><span className="skill-num">0{i + 1}</span><span className="skill-status">{group.note}</span></div><h3>{group.title}</h3><div className="skill-tags">{group.skills.map(skill => <span key={skill}>{skill}</span>)}</div><div className="skill-graphic" aria-hidden="true"><span>{String.fromCharCode(65 + i)}</span><i /></div></article>)}</div></div></section>
+    <section className="section wrap about-section" id="about"><SectionTitle index="01" title="A developer in progress." hint="A LITTLE ABOUT ME" /><div className="about-grid"><div className="profile-wrap" data-reveal><div className="profile-halo" /><div className="profile-frame"><img src="/images/profile.png" alt="Illustrated profile avatar supplied by Sadatul Hossain" /></div><span className="profile-frame-label">PROFILE / AVATAR</span><span className="profile-coordinate">FIG. 01</span></div><div className="about-copy" data-reveal><span className="micro-label">DESIGNING · BUILDING · LEARNING</span><h3>Curious by nature.<br /><em>Builder by practice.</em></h3><p>I’m a Computer Science student at BRAC University and a Full-Stack Developer with a foundation in MERN Stack development. I enjoy turning ideas into practical web applications, solving implementation problems, and improving how software is structured.</p><p>My current learning direction includes TypeScript, Next.js, advanced backend development, and AI Engineering topics such as LLMs, RAG, and AI agents. I’m especially interested in how these tools can support useful, human-centered applications.</p><div className="about-facts"><div><span className="micro-label">BASED IN</span><strong>Dhaka, Bangladesh</strong></div><div><span className="micro-label">CURRENTLY</span><strong>Learning & building</strong></div></div></div></div></section>
 
-    <section className="section wrap education-section" id="education"><SectionTitle index="03" title="Learning, in progress" hint="EDUCATION & EXPERIENCE" /><div className="education-grid"><article className="education-card"><span className="micro-label">EDUCATION / 01</span><h3>Computer Science</h3><p>BRAC University</p><span className="edu-note">Exact degree title and dates to be confirmed</span><span className="edu-mark">BRAC<span>.</span></span></article><article className="experience-card"><span className="micro-label">EXPERIENCE / NOW</span><h3>Currently building experience.</h3><p>My project work is where I’m practicing full-stack development, learning how product pieces fit together, and growing my engineering habits.</p><span className="experience-line"><i /> LEARNING THROUGH PROJECTS</span></article></div></section>
+    <section className="section skills-section" id="skills"><div className="wrap"><SectionTitle index="02" title="Tools in my orbit." hint="A GROWING TOOLKIT" /><div className="skills-grid">{skillGroups.map((group, index) => <article className="skill-card" key={group.title} data-reveal><div className="skill-card-head"><span className="skill-num">0{index + 1}</span><span className="skill-status">{group.note}</span></div><h3>{group.title}</h3><div className="skill-tags">{group.skills.map(skill => <span key={skill}>{skill}</span>)}</div><div className="skill-graphic" aria-hidden="true"><span>{String.fromCharCode(65 + index)}</span><i /></div></article>)}</div></div></section>
 
-    <section className="section projects-section" id="projects"><div className="wrap"><SectionTitle index="04" title="Selected projects" hint="A FEW THINGS I’VE MADE" /><div className="projects-grid">{projects.map(project => <ProjectCard key={project.slug} project={project} />)}</div><div className="project-bottom"><span>PROJECT DETAILS ARE KEPT CLOSE TO THE WORK.</span><ArrowRight size={18} /></div></div></section>
+    <section className="section education-section wrap" id="education"><SectionTitle index="03" title="Where I’m learning." hint="EDUCATION / EXPERIENCE" /><div className="education-grid"><article className="education-card" data-reveal><span className="micro-label">EDUCATION / 01</span><h3>Computer Science</h3><p>BRAC University</p><span className="edu-note">Exact degree title and dates to be confirmed</span><span className="edu-mark">BRAC<span>.</span></span></article><article className="experience-card" data-reveal><span className="micro-label">EXPERIENCE / NOW</span><h3>Currently building experience.</h3><p>My project work is where I practice full-stack development, learn how product pieces fit together, and grow my engineering habits.</p><span className="experience-line"><i /> LEARNING THROUGH PROJECTS</span></article></div></section>
 
-    <section className="section journey-section" id="journey"><div className="wrap"><SectionTitle index="05" title="Build notes" hint="AN ENGINEERING JOURNEY" /><div className="journey-grid"><div className="journey-intro"><p>Each project gives me a new angle on how software gets made. This is the thread I’m following.</p><a href="#notes" className="text-link">Read the notes <ArrowUpRight size={15} /></a></div><div className="journey-steps"><article><span className="journey-symbol">01</span><div><span className="micro-label">THE FOUNDATION</span><h3>Make useful web things</h3><p>Building from a MERN Stack foundation with practical, user-focused applications.</p></div></article><article><span className="journey-symbol">02</span><div><span className="micro-label">THE PRACTICE</span><h3>Get stronger across the stack</h3><p>Exploring TypeScript, Next.js, and advanced backend development.</p></div></article><article><span className="journey-symbol journey-now">↗</span><div><span className="micro-label">THE CURRENT QUESTION</span><h3>Where can AI be useful?</h3><p>Learning about Python, LLMs, RAG, and agents while looking for grounded application ideas.</p></div></article></div></div></div></section>
+    <section className="section projects-section" id="projects"><div className="wrap"><SectionTitle index="04" title="Selected work." hint="A FEW THINGS I’VE MADE" /><div className="projects-heading"><p>Practical projects, each one another chance to learn how the pieces fit.</p><span>DRAG TO EXPLORE <ArrowRight weight="light" /></span></div><div className="projects-rail" aria-label="Project cards">{projects.map((project, index) => <ProjectCard key={project.slug} project={project} index={index} />)}</div><div className="project-bottom"><span>DETAILS STAY CLOSE TO WHAT’S VERIFIED.</span><span>01 — 0{projects.length}</span></div></div></section>
 
-    <section className="section blog-section" id="notes"><div className="wrap"><SectionTitle index="06" title="Notes from the journey" hint="FIRST-PERSON DRAFTS · FOR REVIEW" /><div className="blog-grid">{posts.map(post => <article className="blog-card" key={post.number}><div className="blog-card-top"><span>{post.tag}</span><span>NOTE / {post.number}</span></div><h3>{post.title}</h3><p>{post.body}</p><div className="blog-takeaway"><span>TAKEAWAY</span>{post.takeaway}</div><span className="draft-badge">OWNER REVIEW DRAFT</span></article>)}</div></div></section>
+    <section className="section journey-section wrap" id="journey"><SectionTitle index="04" title="The work behind the work." hint="BUILD NOTES / ENGINEERING JOURNEY" /><div className="journey-grid"><div className="journey-intro" data-reveal><p>Each project gives me another angle on how software gets made. This is the thread I’m following.</p><a href="#notes" className="text-link">Read the notes <ArrowUpRight weight="light" /></a><span className="journey-watermark">/ 04</span></div><div className="journey-steps">{[
+        ['01', 'THE FOUNDATION', 'Make useful web things', 'Building from a MERN Stack foundation with practical, user-focused applications.'],
+        ['02', 'THE PRACTICE', 'Get stronger across the stack', 'Exploring TypeScript, Next.js, and advanced backend development.'],
+        ['↗', 'THE CURRENT QUESTION', 'Where can AI be useful?', 'Learning Python, LLMs, RAG, and agents while looking for grounded application ideas.'],
+      ].map(([number, tag, title, body]) => <article key={tag} data-reveal><span className="journey-symbol">{number}</span><div><span className="micro-label">{tag}</span><h3>{title}</h3><p>{body}</p></div></article>)}</div></div></section>
 
-    <section className="section video-section wrap" id="resume"><div className="video-copy"><span className="micro-label">07 / INTRODUCING MYSELF</span><h2>A face-to-face<br /><em>introduction.</em></h2><p>My short video resume is being prepared. It’ll cover my journey, project work, and what I’m learning next.</p><a className="text-link" href="mailto:shsipto99@gmail.com?subject=Video%20resume%20request">Ask for an update <ArrowUpRight size={15} /></a></div><div className="video-placeholder"><div className="video-cross">+</div><div className="video-length">TARGET LENGTH <strong>UNDER 02:00</strong></div><div className="video-center"><span className="video-play">↗</span><strong>VIDEO RESUME</strong><span>COMING SOON</span></div><span className="video-caption">NAME · JOURNEY · PROJECTS · NEXT</span></div><div className="resume-callout"><span className="micro-label">RESUME</span><div><strong>PDF coming soon.</strong><span>The download link will be added when the resume is ready.</span></div><a href="mailto:shsipto99@gmail.com?subject=Resume%20request" aria-label="Request resume by email"><ArrowUpRight /></a></div></section>
+    <section className="section notes-section" id="notes"><div className="wrap"><SectionTitle index="05" title="Notes from the journey." hint="FIRST-PERSON DRAFTS · FOR REVIEW" /><div className="blog-grid">{posts.map(post => <article className="blog-card" key={post.number} data-reveal><div className="blog-card-top"><span>{post.tag}</span><span>NOTE / {post.number}</span></div><h3>{post.title}</h3><p>{post.body}</p><div className="blog-takeaway"><span>TAKEAWAY</span>{post.takeaway}</div><span className="draft-badge">OWNER REVIEW DRAFT</span></article>)}</div></div></section>
 
-    <section className="section contact-section" id="contact"><div className="wrap"><SectionTitle index="08" title="Let’s make something useful." hint="CONTACT" /><div className="contact-grid"><div><p className="contact-lead">Have a project idea, a question, or just want to connect?</p><a href="mailto:shsipto99@gmail.com" className="contact-email">{profile.email}<ArrowUpRight /></a></div><div className="contact-details"><div><span className="micro-label">EMAIL</span><a href="mailto:shsipto99@gmail.com">{profile.email}</a></div><div><span className="micro-label">PHONE</span><span className="unknown-value">{profile.phoneDisplay}</span><small>Editable in src/data.ts when confirmed</small></div><div><span className="micro-label">ELSEWHERE</span><span className="contact-social"><a href={profile.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a></span></div></div></div></div></section>
+    <section className="section resume-section wrap" id="resume"><SectionTitle index="06" title="A little more about me." hint="RESUME / VIDEO" /><div className="resume-grid"><article className="resume-card" data-reveal><div className="resume-card-mark"><span>CV</span><ArrowUpRight weight="light" /></div><span className="micro-label">RESUME / PDF</span><h3>PDF coming soon.</h3><p>The download link will be added when the real resume is ready.</p><a href={`mailto:${profile.email}?subject=Resume%20request`} className="text-link">Request by email <ArrowUpRight weight="light" /></a></article><article className="video-card" data-reveal><div className="video-art"><div className="video-grid" /><span className="video-circle"><Play weight="light" /></span><span className="video-target">TARGET LENGTH <b>UNDER 02:00</b></span><span className="video-index">VIDEO / 01</span></div><div className="video-copy"><div><span className="micro-label">VIDEO RESUME</span><h3>Coming soon.</h3><p>My journey, project work, and what I’m learning next.</p></div><a href={`mailto:${profile.email}?subject=Video%20resume%20request`} aria-label="Ask about the video resume"><ArrowUpRight weight="light" /></a></div></article></div></section>
+
+    <section className="section contact-section" id="contact"><div className="wrap"><SectionTitle index="07" title="Have something in mind?" hint="LET’S TALK" /><div className="contact-grid"><div className="contact-copy" data-reveal><span className="micro-label">OPEN A CONVERSATION</span><h3>Let’s make<br /><em>something useful.</em></h3><p>Have a project idea, a question, or just want to connect? I’d like to hear from you.</p><a href={`mailto:${profile.email}`} className="contact-email">{profile.email}<ArrowUpRight weight="light" /></a><div className="contact-social"><a href={profile.github} target="_blank" rel="noreferrer"><GithubLogo weight="light" /> GitHub <ArrowUpRight weight="light" /></a><a href={`mailto:${profile.email}`}><EnvelopeSimple weight="light" /> Email <ArrowUpRight weight="light" /></a></div><div className="phone-note"><span className="micro-label">PHONE</span><span>{profile.phoneDisplay}</span></div></div><form className="contact-form" onSubmit={sendMessage} data-reveal><label htmlFor="contact-name">YOUR NAME</label><input id="contact-name" name="name" autoComplete="name" placeholder="Name" required /><label htmlFor="contact-email">EMAIL ADDRESS</label><input id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required /><label htmlFor="contact-message">MESSAGE</label><textarea id="contact-message" name="message" rows={4} placeholder="Tell me a little about it…" required /><button className="button button-primary" type="submit">Send a message <PaperPlaneTilt weight="light" /></button><span className="form-note">OPENS YOUR EMAIL APP TO SEND</span></form></div></div></section>
   </main><Footer /></>
 }
 
 function ProjectDetail({ project }: { project: Project }) {
-  return <><Header /><main className="detail-page wrap"><Link to="/#projects" className="back-link"><ArrowLeft size={15} /> BACK TO PROJECTS</Link><div className="detail-hero"><div><span className="micro-label">PROJECT / {project.number} — {project.eyebrow}</span><h1>{project.name}<span>.</span></h1><p>{project.summary}</p><div className="detail-actions"><a href={project.liveUrl} target="_blank" rel="noreferrer" className="button button-primary">Visit live project <ArrowUpRight size={15} /></a>{project.repoUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer" className="button button-outline"><Github size={15} /> Client repository</a>}</div></div><ProjectVisual project={project} large /></div><div className="detail-content"><article><span className="micro-label">01 / OVERVIEW</span><h2>What it is</h2><p>{project.description}</p></article><article><span className="micro-label">02 / THE BUILD</span><h2>Technology stack</h2><div className="skill-tags detail-tags">{project.stack.map(item => <span key={item}>{item}</span>)}</div></article><article><span className="micro-label">03 / PROCESS</span><h2>Challenges & learning</h2><ul>{project.challenges.map(item => <li key={item}>{item}</li>)}</ul></article><article><span className="micro-label">04 / NEXT</span><h2>Future improvements</h2><ul>{project.future.map(item => <li key={item}>{item}</li>)}</ul></article></div><div className="detail-next"><span>MORE PROJECTS</span>{projects.filter(item => item.slug !== project.slug).map(item => <Link key={item.slug} to={`/projects/${item.slug}`}>{item.name} <ArrowUpRight size={15} /></Link>)}</div></main><Footer /></>
+  return <><Header /><main id="top" className="detail-page wrap"><Link to="/#projects" className="back-link"><ArrowLeft weight="light" /> BACK TO PROJECTS</Link><div className="detail-hero"><div><span className="micro-label">PROJECT / {project.number} — {project.eyebrow}</span><h1>{project.name}<span>.</span></h1><p>{project.summary}</p><div className="detail-actions"><a href={project.liveUrl} target="_blank" rel="noreferrer" className="button button-primary">Visit live project <ArrowUpRight weight="light" /></a>{project.repoUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer" className="button button-quiet"><GithubLogo weight="light" /> Client repository</a>}</div></div><ProjectVisual project={project} large /></div><div className="detail-content"><article><span className="micro-label">01 / OVERVIEW</span><h2>What it is</h2><p>{project.description}</p></article><article><span className="micro-label">02 / THE BUILD</span><h2>Technology stack</h2><div className="skill-tags detail-tags">{project.stack.map(item => <span key={item}>{item}</span>)}</div></article><article><span className="micro-label">03 / PROCESS</span><h2>Challenges & learning</h2><ul>{project.challenges.map(item => <li key={item}>{item}</li>)}</ul></article><article><span className="micro-label">04 / NEXT</span><h2>Future improvements</h2><ul>{project.future.map(item => <li key={item}>{item}</li>)}</ul></article></div><div className="detail-next"><span>MORE PROJECTS</span>{projects.filter(item => item.slug !== project.slug).map(item => <Link key={item.slug} to={`/projects/${item.slug}`}>{item.name} <ArrowUpRight weight="light" /></Link>)}</div></main><Footer /></>
 }
 
-function NotFound() { return <><Header /><main className="not-found wrap"><span className="micro-label">404 / PAGE NOT FOUND</span><h1>Nothing here<br /><em>just yet.</em></h1><Link to="/" className="button button-primary">Back to home <ArrowRight size={16} /></Link></main><Footer /></> }
+function Footer() { return <footer className="site-footer"><div className="wrap footer-inner"><Link to="/" className="wordmark"><span className="wordmark-icon">S<span>.</span></span><span className="wordmark-name">SADATUL<small>MADE WITH CURIOSITY</small></span></Link><nav aria-label="Footer navigation">{sectionLinks.slice(0, 4).map(([id, label]) => <a key={id} href={`/#${id}`}>{label}</a>)}</nav><div className="footer-social"><a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub profile"><GithubLogo weight="light" /></a><a href={`mailto:${profile.email}`} aria-label="Send email"><EnvelopeSimple weight="light" /></a></div><span>© {new Date().getFullYear()} · DHAKA</span><a className="back-top" href="#top">BACK TO TOP ↑</a></div></footer> }
 
-function Footer() { return <footer className="site-footer"><div className="wrap footer-inner"><Link to="/" className="wordmark"><span className="wordmark-icon">S.</span><span>SADATUL HOSSAIN<small>MADE WITH CURIOSITY</small></span></Link><span>© {new Date().getFullYear()} · Dhaka, Bangladesh</span><Link to="/#top">BACK TO TOP ↑</Link></div></footer> }
+function NotFound() { return <><Header /><main className="not-found wrap"><span className="micro-label">404 / PAGE NOT FOUND</span><h1>Nothing here<br /><em>just yet.</em></h1><Link to="/" className="button button-primary">Back to home <ArrowRight weight="light" /></Link></main><Footer /></> }
 
 export default function App() {
-  return <Routes><Route path="/" element={<HomePage />} />{projects.map(project => <Route key={project.slug} path={`/projects/${project.slug}`} element={<ProjectDetail project={project} />} />)}<Route path="*" element={<NotFound />} /></Routes>
+  const [ready, setReady] = useState(false)
+  return <><Routes><Route path="/" element={<HomePage entered={ready} />} />{projects.map(project => <Route key={project.slug} path={`/projects/${project.slug}`} element={<ProjectDetail project={project} />} />)}<Route path="*" element={<NotFound />} /></Routes>{!ready && <Preloader onDone={() => setReady(true)} />}</>
 }
